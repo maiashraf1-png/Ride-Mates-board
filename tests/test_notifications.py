@@ -1,4 +1,4 @@
-"""US-16 / US-17: in-app notification tests."""
+"""US-16 / US-17: in-app notifications (run with: python -m pytest tests -v)."""
 import pytest
 
 from src.app import create_app
