@@ -1,3 +1,6 @@
+from tests.conftest import make_user
+
+
 def test_passenger_can_request_a_seat(passenger, ride):
     response = passenger.post(f"/api/rides/{ride}/book")
     assert response.status_code == 201
@@ -34,3 +37,20 @@ def test_confirm_takes_one_seat_and_shows_phones(driver, passenger, ride):
     assert seats(driver) == 1
     assert booking["driver_phone"] == "01000000000"
     assert request["passenger_phone"] == "01111111111"
+
+
+def test_seats_never_go_below_zero(app, driver, passenger):
+    driver.post("/api/rides", json={
+        "area": "Nasr City", "seats": 1,
+        "departure_time": "2099-01-01T08:00",
+        "arrival_time": "2099-01-01T08:45",
+    })
+    other = app.test_client()
+    make_user(other, "Mona", "mona@x.com", "passenger")
+    passenger.post("/api/rides/1/book")
+    other.post("/api/rides/1/book")
+    first = driver.post("/api/bookings/1/confirm")
+    second = driver.post("/api/bookings/2/confirm")
+    assert first.status_code == 200
+    assert second.status_code == 409
+    assert seats(driver) == 0
