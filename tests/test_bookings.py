@@ -76,3 +76,25 @@ def test_cancel_pending_booking_keeps_seats(driver, passenger, ride):
     response = passenger.post("/api/bookings/1/cancel")
     assert response.status_code == 200
     assert seats(driver) == 2
+
+
+def test_cannot_touch_someone_elses_booking(app, passenger, ride):
+    passenger.post(f"/api/rides/{ride}/book")
+    other_passenger = app.test_client()
+    make_user(other_passenger, "Mona", "mona@x.com", "passenger")
+    other_driver = app.test_client()
+    make_user(other_driver, "Omar", "omar@x.com", "driver")
+    cancel = other_passenger.post("/api/bookings/1/cancel")
+    confirm = other_driver.post("/api/bookings/1/confirm")
+    assert cancel.status_code == 404
+    assert confirm.status_code == 404
+
+
+def test_cancel_ride_cancels_bookings_and_hides_ride(driver, passenger, ride):
+    passenger.post(f"/api/rides/{ride}/book")
+    response = driver.post(f"/api/rides/{ride}/cancel")
+    booking = passenger.get("/api/bookings/mine").get_json()[0]
+    search = passenger.get("/api/rides").get_json()
+    assert response.status_code == 200
+    assert booking["status"] == "cancelled"
+    assert search == []
