@@ -54,3 +54,25 @@ def test_seats_never_go_below_zero(app, driver, passenger):
     assert first.status_code == 200
     assert second.status_code == 409
     assert seats(driver) == 0
+
+
+def test_reject_keeps_seats(driver, passenger, ride):
+    passenger.post(f"/api/rides/{ride}/book")
+    response = driver.post("/api/bookings/1/reject")
+    assert response.status_code == 200
+    assert seats(driver) == 2
+
+
+def test_cancel_confirmed_booking_returns_seat(driver, passenger, ride):
+    passenger.post(f"/api/rides/{ride}/book")
+    driver.post("/api/bookings/1/confirm")
+    response = passenger.post("/api/bookings/1/cancel")
+    assert response.status_code == 200
+    assert seats(driver) == 2
+
+
+def test_cancel_pending_booking_keeps_seats(driver, passenger, ride):
+    passenger.post(f"/api/rides/{ride}/book")
+    response = passenger.post("/api/bookings/1/cancel")
+    assert response.status_code == 200
+    assert seats(driver) == 2
