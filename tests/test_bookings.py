@@ -12,3 +12,14 @@ def test_request_is_pending_and_keeps_seats(driver, passenger, ride):
     booking = passenger.get("/api/bookings/mine").get_json()[0]
     assert booking["status"] == "pending"
     assert seats(driver) == 2 
+
+
+def test_cannot_book_the_same_ride_twice(passenger, ride):
+    passenger.post(f"/api/rides/{ride}/book")
+    second = passenger.post(f"/api/rides/{ride}/book")
+    assert second.status_code == 409
+
+
+def test_driver_cannot_book_own_ride(driver, ride):
+    response = driver.post(f"/api/rides/{ride}/book")
+    assert response.status_code == 403
