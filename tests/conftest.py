@@ -17,6 +17,8 @@ def app(tmp_path):
 def client(app):
     """A test client (acts like one browser)."""
     return app.test_client()
+
+
 def make_user(client, name, email, role, phone="01000000000"):
     """Register a user and log them in on the given client."""
     client.post("/api/register", json={
