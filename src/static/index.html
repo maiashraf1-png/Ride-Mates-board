@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RideMates</title>
+  <style>
+    :root {
+      --brand: #0f8a6a;
+      --brand-dark: #0b6f55;
+      --brand-soft: #d1fae5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f1f7f5;
+      --amber: #f59e0b;
+      --green: #16a34a;
+      --red: #ef4444;
+      --gray: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    /* ---------- toast message ---------- */
+    #msg {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 100; padding: 10px 18px; border-radius: 12px;
+      font-weight: 600; font-size: 14px; max-width: 90%;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15); display: none;
+    }
+    #msg.ok { display: block; background: #dcfce7; color: #166534; }
+    #msg.error { display: block; background: #fee2e2; color: #991b1b; }
+
+    /* ---------- form controls ---------- */
+    label {
+      display: block; margin: 12px 0 4px; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted);
+    }
+    input, select {
+      width: 100%; padding: 11px 13px; font-size: 15px; font-family: inherit;
+      border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--brand); background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 138, 106, 0.15);
+    }
+
+    .btn {
+      background: var(--brand); color: #fff; border: 0; border-radius: 10px;
+      padding: 11px 18px; font-family: inherit; font-size: 15px;
+      font-weight: 600; cursor: pointer; transition: background 0.15s;
+    }
+    .btn:hover { background: var(--brand-dark); }
+    .btn:active { transform: scale(0.98); }
+    .btn.block { width: 100%; margin-top: 16px; }
+    .btn.sm { padding: 8px 14px; font-size: 14px; }
+    .btn.outline { background: #fff; color: var(--brand); border: 1.5px solid var(--brand); }
+    .btn.outline:hover { background: var(--brand-soft); }
+    .btn.ok { background: var(--green); }
+    .btn.ok:hover { background: #15803d; }
+    .btn.danger { background: #fee2e2; color: #b91c1c; }
+    .btn.danger:hover { background: #fecaca; }
+    .btn.ghost { background: transparent; color: #475569; border: 1px solid #cbd5e1; }
+    .btn.ghost:hover { background: #f1f5f9; }
+
+    /* ---------- login / register screen ---------- */
+    #auth-screen {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 24px;
+      background: linear-gradient(135deg, #ecfdf5, #e0f2fe);
+    }
+    .auth-card {
+      display: grid; grid-template-columns: 1fr 1fr; width: 100%;
+      max-width: 880px; background: #fff; border-radius: 22px;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
+    }
+    .auth-side {
+      background: linear-gradient(180deg, #d1fae5, #6ee7b7);
+      padding: 28px; display: flex; align-items: center; justify-content: center;
+    }
+    .auth-side .auth-img { width: 100%; max-width: 360px; height: auto; border-radius: 12px; }
+    .auth-form { padding: 28px 34px 34px; }
+    .auth-form input, .auth-form select { margin: 6px 0; }
+    .atabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+    .atabs button {
+      flex: 1; padding: 12px; background: transparent; border: 0;
+      border-bottom: 3px solid transparent; color: var(--muted);
+      font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit;
+    }
+    .atabs button.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .seg {
+      display: flex; gap: 6px; background: #f1f5f9; border-radius: 999px;
+      padding: 4px; margin: 10px 0 4px;
+    }
+    .seg button {
+      flex: 1; padding: 9px; border: 0; border-radius: 999px;
+      background: transparent; font-weight: 700; color: var(--muted);
+      cursor: pointer; font-family: inherit; font-size: 14px;
+    }
+    .seg button.active { background: var(--brand); color: #fff; }
+    @media (max-width: 720px) {
+      .auth-card { grid-template-columns: 1fr; }
+      .auth-side { padding: 18px; }
+      .auth-side .auth-img { max-width: 200px; }
+    }
+
+    /* ---------- top navigation ---------- */
+    .nav { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+    .nav-in {
+      max-width: 1100px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; }
+    .brand b { color: var(--brand); }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--brand);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+    }
+    .navtabs { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+    .navtab {
+      position: relative; padding: 9px 15px; border-radius: 10px;
+      background: transparent; color: #334155; border: 0; font-weight: 600;
+      cursor: pointer; font-size: 14px; font-family: inherit;
+    }
+    .navtab:hover { background: #f1f5f9; }
+    .navtab.active { background: var(--brand); color: #fff; }
+    .nbadge {
+      display: inline-block; min-width: 18px; padding: 1px 6px; margin-left: 6px;
+      border-radius: 999px; background: var(--red); color: #fff;
+      font-size: 11px; font-weight: 800; text-align: center;
+    }
+    .user { display: flex; align-items: center; gap: 10px; }
+    .user .uname { font-weight: 700; font-size: 14px; line-height: 1.1; }
+    .user .urole { font-size: 12px; color: var(--muted); }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--brand-soft);
+      color: var(--brand-dark); display: flex; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+
+    /* ---------- page layout ---------- */
+    .page { max-width: 1100px; margin: 0 auto; padding: 26px 20px 60px; }
+    .title { font-size: 28px; font-weight: 800; margin: 0 0 4px; color: var(--brand-dark); }
+    .sub { color: var(--muted); margin: 0 0 20px; }
+    .box {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px;
+      padding: 20px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .box h3 { margin: 0 0 6px; font-size: 18px; }
+    .searchbar {
+      display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px;
+      align-items: end; border: 2px solid var(--brand);
+    }
+    .searchbar label { margin-top: 0; }
+    @media (max-width: 900px) { .searchbar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .searchbar { grid-template-columns: 1fr; } }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+    .results-title { font-size: 19px; margin: 24px 0 0; }
+    .results-title small { color: var(--muted); font-weight: 400; font-size: 14px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+
+    /* ---------- ride cards ---------- */
+    .rides-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px; margin-top: 12px;
+    }
+    .ride {
+      background: #fff; border: 1px solid var(--line);
+      border-left: 4px solid var(--brand); border-radius: 14px; padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .ride.s-pending { border-left-color: var(--amber); }
+    .ride.s-confirmed, .ride.s-active { border-left-color: var(--green); }
+    .ride.s-rejected, .ride.s-removed { border-left-color: var(--red); }
+    .ride.s-cancelled { border-left-color: var(--gray); }
+    .ride-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .who { display: flex; align-items: center; gap: 10px; }
+    .who .name { font-weight: 700; }
+    .small { font-size: 12px; color: var(--muted); }
+    .times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .t-label { font-size: 12px; color: var(--muted); }
+    .t-val { font-weight: 700; font-size: 14px; }
+    .route { font-weight: 800; font-size: 16px; }
+    .journey { margin-bottom: 8px; }
+    .lock { font-size: 12.5px; color: var(--muted); background: #f8fafc; border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+    .line { display: flex; gap: 8px; font-size: 14px; padding: 2px 0; }
+    .line .k { color: var(--muted); min-width: 84px; }
+    .line .v { font-weight: 500; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    /* ---------- badges + status groups ---------- */
+    .badge { padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .b-pending { background: #fef3c7; color: #b45309; }
+    .b-confirmed, .b-active { background: #dcfce7; color: #15803d; }
+    .b-rejected, .b-removed { background: #fee2e2; color: #b91c1c; }
+    .b-cancelled { background: #e2e8f0; color: #475569; }
+    .group-head {
+      display: flex; align-items: center; gap: 8px; margin: 14px 0 0;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; color: #334155;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.pending { background: var(--amber); }
+    .dot.confirmed { background: var(--green); }
+    .dot.rejected { background: var(--red); }
+    .dot.cancelled { background: var(--gray); }
+    .count { background: #f1f5f9; color: var(--muted); border-radius: 999px; padding: 1px 9px; font-size: 12px; }
+
+    /* ---------- notifications ---------- */
+    .notif { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .notif.unread { border-left: 4px solid var(--brand); background: #f0fdf9; }
+    .n-msg { font-weight: 600; font-size: 14px; }
+    .n-time { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .empty {
+      grid-column: 1 / -1; color: #94a3b8; font-size: 14px; text-align: center;
+      padding: 22px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="msg"></div>
+
+  <!-- ================= LOGIN / REGISTER ================= -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-side">
+        <img class="auth-img" src="/img/login-car.png" alt="Welcome to RideMates - share rides, save money, make friends">
+      </div>
+      <div class="auth-form">
+        <div class="atabs">
+          <button id="tab-login" class="active" onclick="switchTab('login')">Log In</button>
+          <button id="tab-register" onclick="switchTab('register')">Create Account</button>
+        </div>
+
+        <div id="form-login">
+          <input id="l-email" placeholder="Email address">
+          <input id="l-password" type="password" placeholder="Password">
+          <button class="btn block" onclick="login()">Log in</button>
+        </div>
+
+        <div id="form-register" class="hidden">
+          <input id="r-name" placeholder="Full name">
+          <input id="r-email" placeholder="Email address">
+          <input id="r-phone" placeholder="Phone number">
+          <input id="r-password" type="password" placeholder="Password (6+ characters)">
+          <div class="seg">
+            <button id="seg-passenger" class="active" onclick="setRole('passenger')">Passenger</button>
+            <button id="seg-driver" onclick="setRole('driver')">Driver</button>
+          </div>
+          <button class="btn block" onclick="register()">Create account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="app" class="hidden">
+    <header class="nav">
+      <div class="nav-in">
+        <div class="brand"><span class="logo">🚗</span><span>Ride<b>Mates</b></span></div>
+        <div class="navtabs" id="navtabs"></div>
+        <div class="user">
+          <div class="avatar" id="user-avatar"></div>
+          <div>
+            <div class="uname" id="user-name"></div>
+            <div class="urole" id="user-role"></div>
+          </div>
+          <button class="btn ghost sm" onclick="logout()">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- passenger: find rides -->
+      <section id="view-find" class="view hidden">
+        <h1 class="title">Find a ride</h1>
+        <p class="sub">Search by area and arrival time. Driver phone numbers are shown only after confirmation.</p>
+        <div class="box searchbar">
+          <div><label>From</label><select id="s-from"></select></div>
+          <div><label>To</label><select id="s-to"></select></div>
+          <div><label>Date</label><input id="s-date" type="date"></div>
+          <div><label>Arrive by</label><input id="s-time" type="time"></div>
+          <button class="btn" onclick="searchRides()">Search rides</button>
+        </div>
+        <h2 class="results-title" id="results-title"></h2>
+        <div id="search-results" class="rides-grid"></div>
+      </section>
+
+      <!-- passenger: my bookings -->
+      <section id="view-bookings" class="view hidden">
+        <h1 class="title">My bookings</h1>
+        <p class="sub">Your seat requests, grouped by status.</p>
+        <div id="my-bookings" class="stack"></div>
+      </section>
+
+      <!-- driver: dashboard -->
+      <section id="view-dash" class="view hidden">
+        <h1 class="title">Driver dashboard</h1>
+        <p class="sub">Publish a ride and manage your offers.</p>
+        <div class="two-col">
+          <div class="box">
+            <h3>Offer a ride</h3>
+            <label>Leaving from</label>
+            <select id="o-from"></select>
+            <label>Going to</label>
+            <select id="o-to"></select>
+            <label>Free seats</label>
+            <input id="o-seats" type="number" min="1" placeholder="e.g. 3">
+            <label>Departure</label>
+            <input id="o-dep" type="datetime-local">
+            <label>Arrival</label>
+            <input id="o-arr" type="datetime-local">
+            <button class="btn block" onclick="offerRide()">Publish ride</button>
+          </div>
+          <div class="box">
+            <h3>My offered rides</h3>
+            <div id="my-rides" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- driver: requests -->
+      <section id="view-requests" class="view hidden">
+        <h1 class="title">Booking requests</h1>
+        <p class="sub">Confirm or reject passengers. A passenger's phone is shown after you confirm.</p>
+        <div id="requests" class="stack"></div>
+      </section>
+
+      <!-- both: notifications -->
+      <section id="view-notifs" class="view hidden">
+        <h1 class="title">Notifications</h1>
+        <p class="sub">Updates about your rides and bookings.</p>
+        <div id="notifs" class="stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TABS = {
+      passenger: [["find", "Find Rides"], ["bookings", "My Bookings"], ["notifs", "Notifications"]],
+      driver: [["dash", "Dashboard"], ["requests", "Requests"], ["notifs", "Notifications"]],
+    };
+    const ALL_VIEWS = ["find", "bookings", "dash", "requests", "notifs"];
+    const STATUS_ORDER = ["pending", "confirmed", "rejected", "cancelled"];
+    const STATUS_TITLES = {
+      pending: "Pending", confirmed: "Confirmed",
+      rejected: "Rejected", cancelled: "Cancelled",
+    };
+    let currentUser = null;
+    let regRole = "passenger";
+    let toastTimer = null;
+
+    // ---------- small helpers ----------
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    function fmt(t) { return t.replace("T", " "); }
+    function timeOf(t) { return t.slice(11, 16); }
+    function dateOf(t) { return t.slice(0, 10); }
+    function initials(name) {
+      const parts = name.split(/\s+/).filter(Boolean).slice(0, 2);
+      return parts.map(function (w) { return w[0].toUpperCase(); }).join("") || "?";
+    }
+    function line(label, value) {
+      const d = el("div", "line");
+      d.appendChild(el("span", "k", label));
+      d.appendChild(el("span", "v", value));
+      return d;
+    }
+    function badge(status, label) {
+      return el("span", "badge b-" + status, label || cap(status));
+    }
+    function tbox(label, value) {
+      const d = el("div", "");
+      d.appendChild(el("div", "t-label", label));
+      d.appendChild(el("div", "t-val", value));
+      return d;
+    }
+
+    function show(text, ok) {
+      const m = document.getElementById("msg");
+      clearTimeout(toastTimer);
+      m.textContent = text || "";
+      m.className = text ? (ok ? "ok" : "error") : "";
+      if (text) {
+        toastTimer = setTimeout(function () { m.className = ""; m.textContent = ""; }, 4000);
+      }
+    }
+
+    async function api(path, method, body) {
+      const res = await fetch(path, {
+        method: method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong");
+      return data;
+    }
+
+    // Splits a list into sections: Pending, Confirmed, Rejected, Cancelled
+    function renderGroups(box, items, makeCard, emptyText) {
+      box.innerHTML = "";
+      if (items.length === 0) {
+        box.appendChild(el("div", "empty", emptyText));
+        return;
+      }
+      STATUS_ORDER.forEach(function (status) {
+        const list = items.filter(function (i) { return i.status === status; });
+        if (list.length === 0) return;
+        const head = el("div", "group-head");
+        head.appendChild(el("span", "dot " + status));
+        head.appendChild(el("span", "", STATUS_TITLES[status]));
+        head.appendChild(el("span", "count", String(list.length)));
+        box.appendChild(head);
+        list.forEach(function (item) { box.appendChild(makeCard(item)); });
+      });
+    }
+
+    // ---------- auth ----------
+    function switchTab(tab) {
+      document.getElementById("form-login").classList.toggle("hidden", tab !== "login");
+      document.getElementById("form-register").classList.toggle("hidden", tab !== "register");
+      document.getElementById("tab-login").classList.toggle("active", tab === "login");
+      document.getElementById("tab-register").classList.toggle("active", tab === "register");
+      show("", true);
+    }
+
+    function setRole(role) {
+      regRole = role;
+      document.getElementById("seg-passenger").classList.toggle("active", role === "passenger");
+      document.getElementById("seg-driver").classList.toggle("active", role === "driver");
+    }
+
+    async function register() {
+      try {
+        const data = await api("/api/register", "POST", {
+          name: document.getElementById("r-name").value,
+          email: document.getElementById("r-email").value,
+          phone: document.getElementById("r-phone").value,
+          password: document.getElementById("r-password").value,
+          role: regRole,
+        });
+        switchTab("login");
+        show(data.message + " You can log in now.", true);
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function login() {
+      try {
+        const user = await api("/api/login", "POST", {
+          email: document.getElementById("l-email").value,
+          password: document.getElementById("l-password").value,
+        });
+        show("", true);
+        await enterApp(user);
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function logout() {
+      await api("/api/logout", "POST");
+      location.reload();
+    }
+
+    // ---------- app shell ----------
+    function fillSelect(id, items, anyLabel) {
+      const s = document.getElementById(id);
+      s.innerHTML = "";
+      if (anyLabel) {
+        const o = document.createElement("option");
+        o.value = "";
+        o.textContent = anyLabel;
+        s.appendChild(o);
+      }
+      items.forEach(function (x) {
+        const o = document.createElement("option");
+        o.value = x;
+        o.textContent = x;
+        s.appendChild(o);
+      });
+    }
+
+    async function loadLists() {
+      const areas = await api("/api/areas", "GET");
+      const dests = await api("/api/destinations", "GET");
+      fillSelect("o-from", areas, null);
+      fillSelect("o-to", dests, null);
+      fillSelect("s-from", areas, "Any area");
+      fillSelect("s-to", dests, "Any destination");
+    }
+
+    function setBadge(name, n) {
+      const b = document.getElementById("badge-" + name);
+      if (!b) return;
+      b.textContent = String(n);
+      b.classList.toggle("hidden", !n);
+    }
+
+    function buildNav(role) {
+      const box = document.getElementById("navtabs");
+      box.innerHTML = "";
+      TABS[role].forEach(function (t) {
+        const b = el("button", "navtab", t[1]);
+        b.id = "nav-" + t[0];
+        b.onclick = function () { showView(t[0]); };
+        if (t[0] === "notifs" || t[0] === "requests") {
+          const bd = el("span", "nbadge hidden", "0");
+          bd.id = "badge-" + t[0];
+          b.appendChild(bd);
+        }
+        box.appendChild(b);
+      });
+    }
+
+    async function enterApp(user) {
+      currentUser = user;
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      document.getElementById("user-name").textContent = user.name;
+      document.getElementById("user-role").textContent = cap(user.role);
+      document.getElementById("user-avatar").textContent = initials(user.name);
+      await loadLists();
+      buildNav(user.role);
+      await showView(TABS[user.role][0][0]);
+      refreshBadges();
+    }
+
+    async function showView(name) {
+      ALL_VIEWS.forEach(function (v) {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+        const nb = document.getElementById("nav-" + v);
+        if (nb) nb.classList.toggle("active", v === name);
+      });
+      try {
+        if (name === "find") await searchRides();
+        if (name === "bookings") await loadMyBookings();
+        if (name === "dash") await loadMyRides();
+        if (name === "requests") await loadRequests();
+        if (name === "notifs") await loadNotifications(true);
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function refreshBadges() {
+      try {
+        const items = await api("/api/notifications", "GET");
+        setBadge("notifs", items.filter(function (n) { return !n.is_read; }).length);
+        if (currentUser.role === "driver") {
+          const reqs = await api("/api/bookings/requests", "GET");
+          setBadge("requests", reqs.filter(function (q) { return q.status === "pending"; }).length);
+        }
+      } catch (e) { /* badges are optional */ }
+    }
+
+    // ---------- driver ----------
+    function myRideCard(r) {
+      const card = el("div", "ride s-" + r.status);
+      const head = el("div", "ride-head");
+      head.appendChild(el("span", "route", r.area + " → " + r.destination));
+      head.appendChild(badge(r.status));
+      card.appendChild(head);
+      card.appendChild(line("Departure", fmt(r.departure_time)));
+      card.appendChild(line("Arrival", fmt(r.arrival_time)));
+      card.appendChild(line("Seats", r.free_seats + " / " + r.total_seats));
+      if (r.status === "active") {
+        const actions = el("div", "actions");
+        const btn = el("button", "btn sm danger", "Cancel ride");
+        btn.onclick = function () { cancelRide(r.id); };
+        actions.appendChild(btn);
+        card.appendChild(actions);
+      }
+      return card;
+    }
+
+    async function loadMyRides() {
+      const box = document.getElementById("my-rides");
+      const rides = await api("/api/rides/mine", "GET");
+      box.innerHTML = "";
+      if (rides.length === 0) {
+        box.appendChild(el("div", "empty", "No rides yet."));
+        return;
+      }
+      rides.forEach(function (r) { box.appendChild(myRideCard(r)); });
+    }
+
+    async function offerRide() {
+      try {
+        const data = await api("/api/rides", "POST", {
+          area: document.getElementById("o-from").value,
+          destination: document.getElementById("o-to").value,
+          seats: document.getElementById("o-seats").value,
+          departure_time: document.getElementById("o-dep").value,
+          arrival_time: document.getElementById("o-arr").value,
+        });
+        show(data.message, true);
+        await loadMyRides();
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function cancelRide(rideId) {
+      if (!confirm("Cancel this ride? All booked passengers will be notified.")) return;
+      try {
+        const data = await api("/api/rides/" + rideId + "/cancel", "POST");
+        show(data.message + " " + data.notified + " passenger(s) notified.", true);
+        await loadMyRides();
+        refreshBadges();
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function loadRequests() {
+      const box = document.getElementById("requests");
+      const requests = await api("/api/bookings/requests", "GET");
+      setBadge("requests", requests.filter(function (q) { return q.status === "pending"; }).length);
+      renderGroups(box, requests, function (q) {
+        const card = el("div", "ride s-" + q.status);
+        const head = el("div", "ride-head");
+        const who = el("div", "who");
+        who.appendChild(el("div", "avatar", initials(q.passenger_name)));
+        const nm = el("div", "");
+        nm.appendChild(el("div", "name", q.passenger_name));
+        nm.appendChild(el("div", "small", "Passenger"));
+        who.appendChild(nm);
+        head.appendChild(who);
+        head.appendChild(badge(q.status));
+        card.appendChild(head);
+        card.appendChild(line("Journey", q.area + " → " + q.destination));
+        card.appendChild(line("Departure", fmt(q.departure_time)));
+        card.appendChild(line("Arrival", fmt(q.arrival_time)));
+        if (q.passenger_phone) card.appendChild(line("Phone", q.passenger_phone));
+        if (q.status === "pending") {
+          const actions = el("div", "actions");
+          const ok = el("button", "btn sm ok", "Confirm");
+          ok.onclick = function () { decide(q.id, "confirm"); };
+          const no = el("button", "btn sm danger", "Reject");
+          no.onclick = function () { decide(q.id, "reject"); };
+          actions.appendChild(ok);
+          actions.appendChild(no);
+          card.appendChild(actions);
+        }
+        return card;
+      }, "No requests yet.");
+    }
+
+    async function decide(bookingId, action) {
+      try {
+        const data = await api("/api/bookings/" + bookingId + "/" + action, "POST");
+        show(data.message, true);
+        await loadRequests();
+        refreshBadges();
+      } catch (e) { show(e.message, false); }
+    }
+
+    // ---------- passenger ----------
+    function findCard(r) {
+      const card = el("div", "ride");
+      const head = el("div", "ride-head");
+      const who = el("div", "who");
+      who.appendChild(el("div", "avatar", initials(r.driver_name)));
+      const nm = el("div", "");
+      nm.appendChild(el("div", "name", r.driver_name));
+      nm.appendChild(el("div", "small", "Driver"));
+      who.appendChild(nm);
+      head.appendChild(who);
+      head.appendChild(badge("active",
+        r.free_seats + (r.free_seats === 1 ? " seat left" : " seats left")));
+      card.appendChild(head);
+
+      const times = el("div", "times");
+      times.appendChild(tbox("Pickup time", timeOf(r.departure_time) + " · " + dateOf(r.departure_time)));
+      times.appendChild(tbox("Drop-off time", timeOf(r.arrival_time)));
+      card.appendChild(times);
+
+      const j = el("div", "journey");
+      j.appendChild(el("div", "t-label", "Journey"));
+      j.appendChild(el("div", "route", r.area + " → " + r.destination));
+      card.appendChild(j);
+
+      card.appendChild(el("div", "lock", "🔒 Driver's phone number visible after confirmation"));
+
+      const actions = el("div", "actions");
+      const btn = el("button", "btn sm outline", "Request seat");
+      btn.onclick = function () { bookRide(r.id); };
+      actions.appendChild(btn);
+      card.appendChild(actions);
+      return card;
+    }
+
+    async function searchRides() {
+      try {
+        const params = new URLSearchParams();
+        const from = document.getElementById("s-from").value;
+        const to = document.getElementById("s-to").value;
+        const date = document.getElementById("s-date").value;
+        const time = document.getElementById("s-time").value;
+        if (from) params.set("area", from);
+        if (to) params.set("destination", to);
+        if (date) params.set("date", date);
+        if (time) params.set("arrive_before", time);
+        const rides = await api("/api/rides?" + params.toString(), "GET");
+        const box = document.getElementById("search-results");
+        const title = document.getElementById("results-title");
+        box.innerHTML = "";
+        title.textContent = "";
+        title.appendChild(document.createTextNode("Available rides "));
+        title.appendChild(el("small", "", "(" + rides.length + " found)"));
+        if (rides.length === 0) {
+          box.appendChild(el("div", "empty", "No rides found. Try changing the filters."));
+          return;
+        }
+        rides.forEach(function (r) { box.appendChild(findCard(r)); });
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function bookRide(rideId) {
+      try {
+        const data = await api("/api/rides/" + rideId + "/book", "POST");
+        show(data.message + " Check 'My Bookings' for updates.", true);
+        await searchRides();
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function cancelBooking(bookingId) {
+      try {
+        const data = await api("/api/bookings/" + bookingId + "/cancel", "POST");
+        show(data.message, true);
+        await loadMyBookings();
+      } catch (e) { show(e.message, false); }
+    }
+
+    async function loadMyBookings() {
+      const box = document.getElementById("my-bookings");
+      const bookings = await api("/api/bookings/mine", "GET");
+      renderGroups(box, bookings, function (b) {
+        const card = el("div", "ride s-" + b.status);
+        const head = el("div", "ride-head");
+        head.appendChild(el("span", "route", b.area + " → " + b.destination));
+        head.appendChild(badge(b.status));
+        card.appendChild(head);
+        card.appendChild(line("Departure", fmt(b.departure_time)));
+        card.appendChild(line("Arrival", fmt(b.arrival_time)));
+        card.appendChild(line("Driver", b.driver_name));
+        if (b.driver_phone) {
+          card.appendChild(line("Phone", b.driver_phone));
+        } else if (b.status === "pending") {
+          card.appendChild(el("div", "lock", "🔒 Phone visible once the driver confirms"));
+        }
+        if (b.status === "pending" || b.status === "confirmed") {
+          const actions = el("div", "actions");
+          const btn = el("button", "btn sm danger", "Cancel booking");
+          btn.onclick = function () { cancelBooking(b.id); };
+          actions.appendChild(btn);
+          card.appendChild(actions);
+        }
+        return card;
+      }, "No bookings yet. Find a ride and request a seat.");
+    }
+
+    // ---------- notifications ----------
+    async function loadNotifications(markRead) {
+      const box = document.getElementById("notifs");
+      const items = await api("/api/notifications", "GET");
+      box.innerHTML = "";
+      if (items.length === 0) {
+        box.appendChild(el("div", "empty", "No notifications yet."));
+        setBadge("notifs", 0);
+        return;
+      }
+      items.forEach(function (n) {
+        const row = el("div", "notif" + (n.is_read ? "" : " unread"));
+        row.appendChild(el("div", "n-msg", n.message));
+        const when = new Date(n.created_at.replace(" ", "T") + "Z").toLocaleString();
+        row.appendChild(el("div", "n-time", when));
+        box.appendChild(row);
+      });
+      const unread = items.filter(function (n) { return !n.is_read; }).length;
+      if (markRead && unread > 0) {
+        await api("/api/notifications/read", "POST");
+      }
+      setBadge("notifs", markRead ? 0 : unread);
+    }
+
+    // ---------- keep the user logged in after a page refresh ----------
+    (async function init() {
+      try {
+        const user = await api("/api/me", "GET");
+        await enterApp(user);
+      } catch (e) { /* not logged in: stay on the login screen */ }
+    })();
+  </script>
+</body>
+</html>
