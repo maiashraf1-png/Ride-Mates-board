@@ -17,6 +17,24 @@ A ride-sharing website for ECU students, where drivers can create and publish ri
 Python, Flask, SQLite, pytest, Docker, gunicorn
 
 
+## Project structure
+```
+ride-mates
+├── src
+│   ├── app.py        Flask app: create_app(), API routes, error handlers
+│   ├── db.py         SQLite connection and database schema
+│   ├── rules.py      Business rules (BR-1, BR-2, BR-3), pure Python without Flask
+│   └── static        Front-end files served by the app
+├── tests
+│   ├── conftest.py   Shared fixtures: app, client, driver, passenger, ride
+│   └── test_*.py     Test files
+├── docs              Project documentation
+├── Dockerfile        Image for deployment (gunicorn)
+├── requirements.txt  Runtime dependencies
+└── requirements-dev.txt  Development and test dependencies
+```
+
+
 ## Run locally
 ```
 pip install -r requirements.txt
