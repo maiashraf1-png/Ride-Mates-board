@@ -11,7 +11,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def create_app(config=None):
     app = Flask(__name__, static_folder="static", static_url_path="")
-    app.config["SECRET_KEY"] = "dev-secret-change-me"
+    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-change-me")
     app.config["DATABASE"] = os.path.join(BASE_DIR, "ridemates.db")
     if config:
         app.config.update(config)
