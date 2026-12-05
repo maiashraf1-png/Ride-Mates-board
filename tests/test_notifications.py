@@ -113,3 +113,4 @@ def test_mark_read_affects_only_current_user(world):
     world["driver"].post("/api/bookings/%d/confirm" % b)   # notifies Ali
     world["driver"].post("/api/notifications/read")
     assert all(not n["is_read"] for n in notes(world["ali"]))
+    
