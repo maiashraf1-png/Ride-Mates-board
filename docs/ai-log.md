@@ -56,6 +56,13 @@ against our Definition of Done, so we agreed to wait for the review next time.
 TODO (team): Mai (ride/search/booking tests, CI pipeline) should add whether
 she used AI, and what she corrected.
 
+## 5. Sprint reviews, retros and feedback (Menna)
+
+The sprint reviews, the retros and `feedback.md` were drafted with AI
+assistance from data given by the team: the Jira stories and points, the Git
+history, pull request reviews and the testers' answers. The team checks and
+edits them.
+
 ## Rules we follow
 
 - AI output is never merged without running the tests and passing CI.
