@@ -225,7 +225,24 @@
       grid-column: 1 / -1; color: #94a3b8; font-size: 14px; text-align: center;
       padding: 22px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #fff;
     }
-  </style>
+      /* Added after user feedback: nicer look and subtle animations */
+    .ride, .navtab, .btn {
+      transition: transform 0.2s ease, box-shadow 0.2s ease,
+        background 0.2s ease;
+    }
+    .ride:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ride { animation: fadeUp 0.35s ease both; }
+    @media (prefers-reduced-motion: reduce) {
+      .ride, .navtab, .btn { transition: none; animation: none; }
+    }
+</style>
 </head>
 <body>
   <div id="msg"></div>
