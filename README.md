@@ -4,7 +4,7 @@ Agile Software Engineering - RideMates Board
 
 **Live demo:** https://malakelmligy.pythonanywhere.com/
 
-A ride-sharing website for ECU students, where drivers can create and publish ride offers by specifying their destination, departure time, date, and available seats. Passengers can browse available rides, view ride details, and book seats. Once a booking is confirmed by the driver, the passenger can access the driver's phone number to coordinate the trip.
+A ride-sharing website for students, where drivers can create and publish ride offers by specifying their destination, departure time, date, and available seats. Passengers can browse available rides, view ride details, and book seats. Once a booking is confirmed by the driver, the passenger can access the driver's phone number to coordinate the trip.
 
 ## Team
 - Mai Ashraf
